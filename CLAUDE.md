@@ -2,6 +2,8 @@
 
 ระบบประเมินการอ่านของ สพป.นครราชสีมา เขต 2 (React + TypeScript + Vite + Supabase) ตอบผู้ใช้เป็นภาษาไทย
 
+สถานะงาน สิ่งที่ทำแล้ว งานค้าง และสคริปต์นำเสนอ ดูที่ [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) (อัปเดตไฟล์นี้ทุกครั้งที่จบงานใหญ่)
+
 ## ข้อมูลโปรเจคจริง (ไม่ใช่ความลับ)
 - GitHub: `winainu-lab/ReadingAndWritingApp` (branch `main`) — git user `winaiNun <winaicomputer18@gmail.com>`
 - เว็บจริง (Vercel, deploy อัตโนมัติเมื่อ push `main`, ใช้เวลา 1–7 นาที): https://reading-and-writing-app.vercel.app
