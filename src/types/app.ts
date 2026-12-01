@@ -80,6 +80,8 @@ export interface TestTemplate {
   school?: { name: string } | null
 }
 
+export type WordReviewStatus = 'pending' | 'approved' | 'needs_fix'
+
 export interface VocabularyWord {
   id: string
   display_text: string
@@ -89,6 +91,9 @@ export interface VocabularyWord {
   difficulty: number
   source_note: string | null
   is_active: boolean
+  review_status?: WordReviewStatus
+  emoji?: string | null
+  image_path?: string | null
 }
 
 export interface LearningResource {

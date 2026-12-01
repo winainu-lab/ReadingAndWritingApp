@@ -694,14 +694,19 @@ export type Database = {
           created_at: string
           difficulty: number
           display_text: string
+          emoji: string | null
           final_pattern: string | null
           id: string
+          image_path: string | null
           is_active: boolean
           is_meaningful: boolean
           meaning: string | null
           normalized_text: string
           orthography_status: string
           pronunciation: string | null
+          review_status: string
+          reviewed_at: string | null
+          reviewed_by: string | null
           source_note: string | null
           syllable_count: number
           tone_name: string | null
@@ -712,14 +717,19 @@ export type Database = {
           created_at?: string
           difficulty?: number
           display_text: string
+          emoji?: string | null
           final_pattern?: string | null
           id?: string
+          image_path?: string | null
           is_active?: boolean
           is_meaningful?: boolean
           meaning?: string | null
           normalized_text: string
           orthography_status?: string
           pronunciation?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           source_note?: string | null
           syllable_count?: number
           tone_name?: string | null
@@ -730,20 +740,33 @@ export type Database = {
           created_at?: string
           difficulty?: number
           display_text?: string
+          emoji?: string | null
           final_pattern?: string | null
           id?: string
+          image_path?: string | null
           is_active?: boolean
           is_meaningful?: boolean
           meaning?: string | null
           normalized_text?: string
           orthography_status?: string
           pronunciation?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           source_note?: string | null
           syllable_count?: number
           tone_name?: string | null
           vowel_pattern?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "words_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

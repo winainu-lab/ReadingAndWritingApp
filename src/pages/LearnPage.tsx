@@ -1,14 +1,18 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, Clock3, Pause, Play, RotateCcw, Search, Shuffle, Volume2, X } from 'lucide-react'
+import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, Clock3, Pause, Pencil, Play, RotateCcw, Search, Shuffle, Volume2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
+import { LearnHeroIllustration, LevelIllustration, SummaryCelebrationIllustration } from '../components/LearnIllustrations'
+import { WritingCanvas } from '../components/WritingCanvas'
 import { Button, EmptyState, LoadingState, NumberInput } from '../components/ui'
 import { getBrandLogoUrl, useAppSettings } from '../hooks/useAppSettings'
 import { supabase } from '../lib/supabase'
+import { getWordImageUrl } from '../lib/wordVisuals'
 import type { Skill, VocabularyWord } from '../types/app'
 
 type Verdict = 'correct' | 'practice'
+type PracticeMode = 'read' | 'write'
 type SyllableFilter = 'all' | '1' | '2' | '3'
 type SelectionMode = 'random' | 'manual'
 type TimerMode = 'none' | 'perWord' | 'total'
@@ -32,7 +36,9 @@ function formatClock(totalSeconds: number) {
   return `${String(Math.floor(totalSeconds / 60)).padStart(2, '0')}:${String(totalSeconds % 60).padStart(2, '0')}`
 }
 
-function speak(text: string) {
+let activeAudio: HTMLAudioElement | null = null
+
+function speakFallback(text: string) {
   if (!speechSupported) return
   window.speechSynthesis.cancel()
   const utterance = new SpeechSynthesisUtterance(text)
@@ -43,6 +49,21 @@ function speak(text: string) {
   window.speechSynthesis.speak(utterance)
 }
 
+function speak(text: string, wordId?: string) {
+  if (activeAudio) {
+    activeAudio.pause()
+    activeAudio = null
+  }
+  if (!wordId) {
+    speakFallback(text)
+    return
+  }
+  const audio = new Audio(`/audio/${wordId}.mp3`)
+  activeAudio = audio
+  audio.onerror = () => speakFallback(text)
+  audio.play().catch(() => speakFallback(text))
+}
+
 export function LearnPage() {
   const { session } = useAuth()
   const { settings } = useAppSettings()
@@ -50,11 +71,13 @@ export function LearnPage() {
   const [skillId, setSkillId] = useState('')
   const [syllables, setSyllables] = useState<SyllableFilter>('all')
   const [selectionMode, setSelectionMode] = useState<SelectionMode>('random')
+  const [practiceMode, setPracticeMode] = useState<PracticeMode>('read')
   const [wordCount, setWordCount] = useState(20)
   const [picked, setPicked] = useState<Set<string>>(new Set())
   const [pickSearch, setPickSearch] = useState('')
   const [shuffleWords, setShuffleWords] = useState(true)
   const [showPronunciation, setShowPronunciation] = useState(true)
+  const [showIllustration, setShowIllustration] = useState(true)
   const [showSpeaker, setShowSpeaker] = useState(true)
   const [timerMode, setTimerMode] = useState<TimerMode>('none')
   const [perWordSeconds, setPerWordSeconds] = useState(10)
@@ -83,7 +106,7 @@ export function LearnPage() {
     queryKey: ['public-skill-words', skillId],
     enabled: Boolean(skillId),
     queryFn: async () => {
-      const { data, error } = await supabase.from('word_skills').select('word:words(id,display_text,normalized_text,pronunciation,syllable_count,difficulty,source_note,is_active)').eq('skill_id', skillId)
+      const { data, error } = await supabase.from('word_skills').select('word:words(id,display_text,normalized_text,pronunciation,syllable_count,difficulty,source_note,is_active,review_status,emoji,image_path)').eq('skill_id', skillId)
       if (error) throw error
       return (data as unknown as { word: VocabularyWord | null }[]).map((row) => row.word).filter((word): word is VocabularyWord => Boolean(word?.is_active))
     },
@@ -180,10 +203,11 @@ export function LearnPage() {
   if (deck && !finished) {
     const word = deck[position]
     const mode = activeTimer.current
+    const wordImageUrl = getWordImageUrl(word.image_path)
     return <main className="learn-page learn-page--practice">
       <section className="runner">
         <header className="runner__header">
-          <div><p>โหมดเรียนรู้ · ไม่บันทึกผล{mode === 'total' ? ` · รอบที่ ${rounds}` : ''}</p><strong>{selectedSkill?.code} · {selectedSkill?.name}</strong></div>
+          <div><p>{practiceMode === 'write' ? 'โหมดฝึกเขียน' : 'โหมดเรียนรู้'} · ไม่บันทึกผล{mode === 'total' ? ` · รอบที่ ${rounds}` : ''}</p><strong>{selectedSkill?.code} · {selectedSkill?.name}</strong></div>
           <div className="learn-header-actions">
             {mode !== 'none' && <div className={`runner__timer ${remaining <= 5 ? 'runner__timer--urgent' : ''}`}><Clock3 /> {mode === 'perWord' ? `${remaining} วิ` : formatClock(remaining)}</div>}
             {mode !== 'none' && <button className="learn-exit" onClick={() => setPaused((value) => !value)}>{paused ? <><Play size={18} /> เล่นต่อ</> : <><Pause size={18} /> หยุดเวลา</>}</button>}
@@ -191,20 +215,46 @@ export function LearnPage() {
           </div>
         </header>
         <div className="runner__progress"><span style={{ width: `${((position + 1) / deck.length) * 100}%` }} /></div>
-        <div className="runner__stage">
+        <div className={`runner__stage ${practiceMode === 'write' ? 'runner__stage--writing' : ''}`}>
           <p className="eyebrow">คำที่ {position + 1} จาก {deck.length}{mode === 'perWord' ? ' · เปลี่ยนคำอัตโนมัติเมื่อหมดเวลา' : ''}</p>
-          <div className="reading-prompt" lang="th">{word.display_text}</div>
-          {showPronunciation && <p className="learn-pronunciation">{word.pronunciation || 'ไม่มีคำอ่านกำกับ'}</p>}
-          {showSpeaker && <button className="learn-speaker" onClick={() => speak(word.display_text)} disabled={!speechSupported} aria-label={`ฟังเสียงคำว่า ${word.display_text}`} title={speechSupported ? 'ฟังเสียงอ่าน' : 'เบราว์เซอร์นี้ไม่รองรับเสียงอ่าน'}><Volume2 /></button>}
+          {practiceMode === 'write' ? (
+            <>
+              <div className="writing-word-header">
+                {showIllustration && (wordImageUrl || word.emoji) && (
+                  <span className="writing-word-header__visual">
+                    {wordImageUrl ? <img src={wordImageUrl} alt={word.display_text} /> : word.emoji}
+                  </span>
+                )}
+                <div>
+                  <strong className="writing-word-header__text" lang="th">{word.display_text}</strong>
+                  {showPronunciation && <span className="writing-word-header__pron">{word.pronunciation || 'ไม่มีคำอ่านกำกับ'}</span>}
+                </div>
+                {showSpeaker && <button className="learn-speaker" onClick={() => speak(word.display_text, word.id)} aria-label={`ฟังเสียงคำว่า ${word.display_text}`} title="ฟังเสียงอ่าน"><Volume2 /></button>}
+              </div>
+              <WritingCanvas word={word.display_text} wordKey={`${word.id}-${position}-${rounds}`} />
+            </>
+          ) : (
+            <>
+              {showIllustration && (wordImageUrl || word.emoji) && (
+                <div className="learn-word-visual">
+                  {wordImageUrl ? <img src={wordImageUrl} alt={word.display_text} /> : <span role="img" aria-label={word.display_text}>{word.emoji}</span>}
+                </div>
+              )}
+              <div className="reading-prompt" lang="th">{word.display_text}</div>
+              {showPronunciation && <p className="learn-pronunciation">{word.pronunciation || 'ไม่มีคำอ่านกำกับ'}</p>}
+              {showSpeaker && <button className="learn-speaker" onClick={() => speak(word.display_text, word.id)} aria-label={`ฟังเสียงคำว่า ${word.display_text}`} title="ฟังเสียงอ่าน"><Volume2 /></button>}
+            </>
+          )}
           {paused && <p className="learn-paused">หยุดเวลาอยู่</p>}
         </div>
         <footer className="runner__controls runner__controls--two">
-          <button className="score-button score-button--wrong" onClick={() => mark('practice')}><X /> อ่านผิด</button>
-          <button className="score-button score-button--correct" onClick={() => mark('correct')}><Check /> อ่านถูก · คำถัดไป</button>
+          <button className="score-button score-button--wrong" onClick={() => mark('practice')}><X /> {practiceMode === 'write' ? 'ยังไม่คล่อง' : 'อ่านผิด'}</button>
+          <button className="score-button score-button--correct" onClick={() => mark('correct')}><Check /> {practiceMode === 'write' ? 'เขียนได้แล้ว · คำถัดไป' : 'อ่านถูก · คำถัดไป'}</button>
         </footer>
         <div className="runner__bottom">
           <button disabled={position === 0} onClick={goPrevious}><ChevronLeft /> ก่อนหน้า</button>
           <span className="learn-toggles">
+            <label className="learn-toggle"><input type="checkbox" checked={showIllustration} onChange={(event) => setShowIllustration(event.target.checked)} /> ภาพประกอบ</label>
             <label className="learn-toggle"><input type="checkbox" checked={showPronunciation} onChange={(event) => setShowPronunciation(event.target.checked)} /> คำอ่าน</label>
             <label className="learn-toggle"><input type="checkbox" checked={showSpeaker} onChange={(event) => setShowSpeaker(event.target.checked)} /> ลำโพง</label>
           </span>
@@ -223,6 +273,7 @@ export function LearnPage() {
     const unmarked = deck.length - correct - needPractice.length
     return <main className="learn-page">
       <section className="learn-summary">
+        <SummaryCelebrationIllustration />
         <p className="eyebrow">สรุปการฝึก (ไม่บันทึกลงระบบ){activeTimer.current === 'total' ? ` · อ่านครบ ${rounds} รอบ` : ''}</p>
         <h1>{selectedSkill?.code} · {selectedSkill?.name}</h1>
         <div className="learn-summary__stats"><div><strong>{correct}</strong><span>อ่านถูก</span></div><div><strong>{needPractice.length}</strong><span>อ่านผิด</span></div><div><strong>{unmarked}</strong><span>ยังไม่ได้ให้คะแนน</span></div></div>
@@ -241,14 +292,17 @@ export function LearnPage() {
       <Link to="/" className="resource-back"><ArrowLeft size={18} /> {session ? 'กลับแดชบอร์ด' : 'กลับหน้าแรก'}</Link>
       <div className="resource-library__brand">{logoUrl ? <img src={logoUrl} alt={`โลโก้ ${settings.affiliation}`} /> : <BookOpen />}<div><strong>{settings.system_name}</strong><span>{settings.affiliation}</span></div></div>
     </header>
-    <section className="resource-library__hero">
-      <p className="eyebrow">ไม่ต้องเข้าสู่ระบบ</p>
-      <h1>โหมดเรียนรู้</h1>
-      <p>เลือกทักษะ เลือกคำเองหรือสุ่มตามจำนวน ตั้งเวลา แล้วใช้บัตรคำฝึกอ่านกับนักเรียนได้ทันที ผลอยู่ในหน้านี้เท่านั้น ไม่ถูกบันทึกและไม่ระบุตัวตนนักเรียน</p>
+    <section className="resource-library__hero resource-library__hero--illustrated">
+      <div>
+        <p className="eyebrow">ไม่ต้องเข้าสู่ระบบ</p>
+        <h1>โหมดเรียนรู้</h1>
+        <p>เลือกทักษะ เลือกคำเองหรือสุ่มตามจำนวน ตั้งเวลา แล้วใช้บัตรคำฝึกอ่านกับนักเรียนได้ทันที ผลอยู่ในหน้านี้เท่านั้น ไม่ถูกบันทึกและไม่ระบุตัวตนนักเรียน</p>
+      </div>
+      <LearnHeroIllustration />
     </section>
     <section className="learn-setup">
       {skills.isLoading ? <LoadingState label="กำลังเตรียมทักษะ" /> : skills.error ? <EmptyState icon={<BookOpen />} title="โหลดทักษะไม่สำเร็จ" description="กรุณาลองใหม่อีกครั้ง" /> : <>
-        {levels.map(([level, items], index) => <section className={`learn-level learn-level--${index % 3}`} key={level}><header className="learn-level__header"><span className="learn-level__badge">{index + 1}</span><div><h2>{level}</h2><p>{items.length} ทักษะ · {items[0].code}–{items[items.length - 1].code}</p></div></header><div className="learn-skill-grid">{items.map((skill) => <button key={skill.id} className={skill.id === skillId ? 'learn-skill active' : 'learn-skill'} onClick={() => chooseSkill(skill.id)}><span>{skill.code}</span><strong>{skill.name}</strong></button>)}</div></section>)}
+        {levels.map(([level, items], index) => <section className={`learn-level learn-level--${index % 3}`} key={level}><header className="learn-level__header"><LevelIllustration index={index} /><div><h2>{level}</h2><p>{items.length} ทักษะ · {items[0].code}–{items[items.length - 1].code}</p></div></header><div className="learn-skill-grid">{items.map((skill) => <button key={skill.id} className={skill.id === skillId ? 'learn-skill active' : 'learn-skill'} onClick={() => chooseSkill(skill.id)}><span>{skill.code}</span><strong>{skill.name}</strong></button>)}</div></section>)}
 
         {selectedSkill && <div ref={settingsRef} className={`learn-selected learn-level--${selectedLevelIndex % 3}`}>
           <span className="learn-selected__badge">{selectedSkill.code}</span>
@@ -292,12 +346,17 @@ export function LearnPage() {
 
         {skillId && <div className="learn-options">
           {selectedSkill && <p className="learn-options__skill"><strong>{selectedSkill.code}</strong> · {selectedSkill.name}</p>}
+          <div className="learn-segment" role="radiogroup" aria-label="รูปแบบการฝึก">
+            <button role="radio" aria-checked={practiceMode === 'read'} className={practiceMode === 'read' ? 'active' : ''} onClick={() => setPracticeMode('read')}><BookOpen size={16} /> ฝึกอ่าน (บัตรคำ)</button>
+            <button role="radio" aria-checked={practiceMode === 'write'} className={practiceMode === 'write' ? 'active' : ''} onClick={() => setPracticeMode('write')}><Pencil size={16} /> ฝึกเขียน (คัดไทย)</button>
+          </div>
           <div className="learn-options__row">
             <label className="learn-toggle"><input type="checkbox" checked={shuffleWords} onChange={(event) => setShuffleWords(event.target.checked)} /> สลับลำดับคำ</label>
+            <label className="learn-toggle"><input type="checkbox" checked={showIllustration} onChange={(event) => setShowIllustration(event.target.checked)} /> แสดงภาพประกอบ</label>
             <label className="learn-toggle"><input type="checkbox" checked={showPronunciation} onChange={(event) => setShowPronunciation(event.target.checked)} /> แสดงคำอ่าน</label>
             <label className="learn-toggle"><input type="checkbox" checked={showSpeaker} onChange={(event) => setShowSpeaker(event.target.checked)} /> แสดงปุ่มลำโพง</label>
           </div>
-          <Button disabled={words.isLoading || !sessionSize} onClick={startFromSetup}><Play size={20} /> {sessionSize ? `เริ่มฝึก ${sessionSize} คำ` : 'เลือกคำก่อนเริ่ม'}</Button>
+          <Button disabled={words.isLoading || !sessionSize} onClick={startFromSetup}><Play size={20} /> {sessionSize ? `เริ่ม${practiceMode === 'write' ? 'ฝึกเขียน' : 'ฝึกอ่าน'} ${sessionSize} คำ` : 'เลือกคำก่อนเริ่ม'}</Button>
         </div>}
         {!skillId && <p className="learn-hint learn-hint--center">เลือกทักษะด้านบนเพื่อเริ่มตั้งค่า</p>}
       </>}
