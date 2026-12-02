@@ -31,7 +31,7 @@ export default async function handler(req, res) {
   }
 
   const manifest = {
-    name: systemName,
+    name: shortName,
     short_name: shortName,
     description,
     lang: 'th',
