@@ -4,7 +4,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { useAuth } from '../auth/AuthProvider'
 import { Button, EmptyState, LoadingState, Modal, Notice, PageHeader } from '../components/ui'
 import { supabase } from '../lib/supabase'
-import { getWordImageUrl, QUICK_WORD_EMOJIS, REVIEW_STATUS_LABELS } from '../lib/wordVisuals'
+import { getWordImageUrl, QUICK_WORD_EMOJIS, resolveWordImageUrl, REVIEW_STATUS_LABELS } from '../lib/wordVisuals'
 import type { Skill, VocabularyWord, WordReviewStatus } from '../types/app'
 
 interface WordSkillLink {
@@ -170,7 +170,7 @@ export function VocabularyPage() {
     {skills.isLoading || wordLinks.isLoading ? <LoadingState /> : sections.length ? <section className="vocabulary-sections">{sections.map(({ skill, words }) => <article className="vocabulary-section" key={skill.id}>
       <header><div><span>{skill.code}</span><div><small>{skill.level_code} · {skill.description}</small><h2>{skill.name}</h2></div></div><div className="vocabulary-section__actions"><strong>{words.length} คำ</strong>{canManage && <button onClick={() => openCreate(skill.id)}><Plus size={15} /> เพิ่มคำในบทนี้</button>}</div></header>
       {words.length ? <div className="word-grid">{words.map((word) => {
-        const imgUrl = getWordImageUrl(word.image_path)
+        const imgUrl = resolveWordImageUrl(word)
         const status = word.review_status ?? 'approved'
         return <div className="word-card" key={`${skill.id}-${word.id}`}>
           <div>

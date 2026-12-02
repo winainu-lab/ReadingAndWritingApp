@@ -913,3 +913,9 @@ input:focus, select:focus, textarea:focus { border-color: #c9972f; box-shadow: 0
 .writing-line--bottom { top: 1.32em; }
 .writing-pad__trace { position: absolute; inset: 0; display: grid; place-items: center; line-height: 1.4; font-weight: 700; color: rgba(176, 122, 20, .22); white-space: nowrap; }
 .writing-pad__canvas { position: relative; z-index: 1; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+
+/* Thai color-coded character highlights */
+.thai-tok--cons { color: #102c3e; }
+.thai-tok--vowel { color: #0f766e; }
+.thai-tok--tone { color: #b45309; }
+.thai-tok--silent { color: #94a3b8; }

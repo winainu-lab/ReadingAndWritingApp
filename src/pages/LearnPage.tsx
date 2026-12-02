@@ -4,11 +4,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthProvider'
 import { LearnHeroIllustration, LevelIllustration, SummaryCelebrationIllustration } from '../components/LearnIllustrations'
+import { ThaiColoredWord } from '../components/ThaiColoredWord'
 import { WritingCanvas } from '../components/WritingCanvas'
 import { Button, EmptyState, LoadingState, NumberInput } from '../components/ui'
 import { getBrandLogoUrl, useAppSettings } from '../hooks/useAppSettings'
 import { supabase } from '../lib/supabase'
-import { getWordImageUrl, wordAudioKey } from '../lib/wordVisuals'
+import { resolveWordImageUrl, wordAudioKey } from '../lib/wordVisuals'
 import type { Skill, VocabularyWord } from '../types/app'
 
 type Verdict = 'correct' | 'practice'
@@ -78,6 +79,7 @@ export function LearnPage() {
   const [shuffleWords, setShuffleWords] = useState(true)
   const [showPronunciation, setShowPronunciation] = useState(true)
   const [showIllustration, setShowIllustration] = useState(true)
+  const [showColorHints, setShowColorHints] = useState(true)
   const [showSpeaker, setShowSpeaker] = useState(true)
   const [timerMode, setTimerMode] = useState<TimerMode>('none')
   const [perWordSeconds, setPerWordSeconds] = useState(10)
@@ -203,7 +205,7 @@ export function LearnPage() {
   if (deck && !finished) {
     const word = deck[position]
     const mode = activeTimer.current
-    const wordImageUrl = getWordImageUrl(word.image_path)
+    const wordImageUrl = resolveWordImageUrl(word)
     return <main className="learn-page learn-page--practice">
       <section className="runner">
         <header className="runner__header">
@@ -226,7 +228,7 @@ export function LearnPage() {
                   </span>
                 )}
                 <div>
-                  <strong className="writing-word-header__text" lang="th">{word.display_text}</strong>
+                  <strong className="writing-word-header__text" lang="th"><ThaiColoredWord text={word.display_text} enabled={showColorHints} /></strong>
                   {showPronunciation && <span className="writing-word-header__pron">{word.pronunciation || 'ไม่มีคำอ่านกำกับ'}</span>}
                 </div>
                 {showSpeaker && <button className="learn-speaker" onClick={() => speak(word.display_text, wordAudioKey(word.normalized_text || word.display_text))} aria-label={`ฟังเสียงคำว่า ${word.display_text}`} title="ฟังเสียงอ่าน"><Volume2 /></button>}
@@ -240,7 +242,7 @@ export function LearnPage() {
                   {wordImageUrl ? <img src={wordImageUrl} alt={word.display_text} /> : <span role="img" aria-label={word.display_text}>{word.emoji}</span>}
                 </div>
               )}
-              <div className="reading-prompt" lang="th">{word.display_text}</div>
+              <div className="reading-prompt" lang="th"><ThaiColoredWord text={word.display_text} enabled={showColorHints} /></div>
               {showPronunciation && <p className="learn-pronunciation">{word.pronunciation || 'ไม่มีคำอ่านกำกับ'}</p>}
               {showSpeaker && <button className="learn-speaker" onClick={() => speak(word.display_text, wordAudioKey(word.normalized_text || word.display_text))} aria-label={`ฟังเสียงคำว่า ${word.display_text}`} title="ฟังเสียงอ่าน"><Volume2 /></button>}
             </>
@@ -255,6 +257,7 @@ export function LearnPage() {
           <button disabled={position === 0} onClick={goPrevious}><ChevronLeft /> ก่อนหน้า</button>
           <span className="learn-toggles">
             <label className="learn-toggle"><input type="checkbox" checked={showIllustration} onChange={(event) => setShowIllustration(event.target.checked)} /> ภาพประกอบ</label>
+            <label className="learn-toggle"><input type="checkbox" checked={showColorHints} onChange={(event) => setShowColorHints(event.target.checked)} /> แยกสีอักษร</label>
             <label className="learn-toggle"><input type="checkbox" checked={showPronunciation} onChange={(event) => setShowPronunciation(event.target.checked)} /> คำอ่าน</label>
             <label className="learn-toggle"><input type="checkbox" checked={showSpeaker} onChange={(event) => setShowSpeaker(event.target.checked)} /> ลำโพง</label>
           </span>
@@ -353,6 +356,7 @@ export function LearnPage() {
           <div className="learn-options__row">
             <label className="learn-toggle"><input type="checkbox" checked={shuffleWords} onChange={(event) => setShuffleWords(event.target.checked)} /> สลับลำดับคำ</label>
             <label className="learn-toggle"><input type="checkbox" checked={showIllustration} onChange={(event) => setShowIllustration(event.target.checked)} /> แสดงภาพประกอบ</label>
+            <label className="learn-toggle"><input type="checkbox" checked={showColorHints} onChange={(event) => setShowColorHints(event.target.checked)} /> แยกสีอักษร</label>
             <label className="learn-toggle"><input type="checkbox" checked={showPronunciation} onChange={(event) => setShowPronunciation(event.target.checked)} /> แสดงคำอ่าน</label>
             <label className="learn-toggle"><input type="checkbox" checked={showSpeaker} onChange={(event) => setShowSpeaker(event.target.checked)} /> แสดงปุ่มลำโพง</label>
           </div>
