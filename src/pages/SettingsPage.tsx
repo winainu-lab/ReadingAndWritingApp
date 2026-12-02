@@ -16,7 +16,7 @@ export function SettingsPage() {
   const currentLogoUrl = getBrandLogoUrl(settings.logo_path)
   const saveSettings = useMutation({
     mutationFn: async ({ values, file }: {
-      values: { system_name: string; affiliation: string; footer_text: string; landing_kicker: string; welcome_headline: string; welcome_description: string; manual_url: string | null; show_visit_counter: boolean }
+      values: { system_name: string; pwa_short_name: string; affiliation: string; footer_text: string; landing_kicker: string; welcome_headline: string; welcome_description: string; manual_url: string | null; show_visit_counter: boolean }
       file: File | null
     }) => {
       let logoPath = settings.logo_path
@@ -45,7 +45,7 @@ export function SettingsPage() {
     setSaved(false)
     const form = new FormData(event.currentTarget)
     saveSettings.mutate({ values: {
-      system_name: String(form.get('system_name')).trim(), affiliation: String(form.get('affiliation')).trim(),
+      system_name: String(form.get('system_name')).trim(), pwa_short_name: String(form.get('pwa_short_name') ?? '').trim() || String(form.get('system_name')).trim(), affiliation: String(form.get('affiliation')).trim(),
       footer_text: String(form.get('footer_text')).trim(), landing_kicker: String(form.get('landing_kicker')).trim(), welcome_headline: String(form.get('welcome_headline')).trim(),
       welcome_description: String(form.get('welcome_description')).trim(), manual_url: String(form.get('manual_url') ?? '').trim() || null, show_visit_counter: form.get('show_visit_counter') === 'on',
     }, file: logoFile })
@@ -111,6 +111,7 @@ export function SettingsPage() {
             <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(event) => handleLogo(event.target.files?.[0] ?? null)} />
           </label>
           <label>ชื่อระบบ<input name="system_name" required maxLength={80} defaultValue={settings.system_name} placeholder="เช่น อ่านคล่อง" /></label>
+          <label>ชื่อแอปใต้ไอคอน (PWA / หน้าจอมือถือ)<input name="pwa_short_name" required maxLength={30} defaultValue={settings.pwa_short_name || settings.system_name} placeholder="เช่น อ่านคล่อง นม.2" /><small className="field-hint">ชื่อสั้นที่แสดงใต้ไอคอนเมื่อติดตั้งแอปบน Android, iPhone/iPad และคอมพิวเตอร์ (แนะนำไม่เกิน 12–15 ตัวอักษร)</small></label>
           <label>ชื่อสังกัด<input name="affiliation" required maxLength={180} defaultValue={settings.affiliation} placeholder="ชื่อสำนักงานเขตพื้นที่หรือหน่วยงาน" /></label>
           <label>ข้อความเหนือหัวเรื่อง<input name="landing_kicker" required maxLength={100} defaultValue={settings.landing_kicker} placeholder="เช่น เครื่องมือนิเทศและประเมินการอ่าน" /></label>
           <label>ข้อความต้อนรับ<input name="welcome_headline" required maxLength={150} defaultValue={settings.welcome_headline} /></label>

@@ -17,6 +17,7 @@ export type Database = {
           landing_kicker: string
           logo_path: string | null
           manual_url: string | null
+          pwa_short_name: string
           show_visit_counter: boolean
           system_name: string
           updated_at: string
@@ -31,6 +32,7 @@ export type Database = {
           landing_kicker?: string
           logo_path?: string | null
           manual_url?: string | null
+          pwa_short_name?: string
           show_visit_counter?: boolean
           system_name?: string
           updated_at?: string
@@ -45,6 +47,7 @@ export type Database = {
           landing_kicker?: string
           logo_path?: string | null
           manual_url?: string | null
+          pwa_short_name?: string
           show_visit_counter?: boolean
           system_name?: string
           updated_at?: string

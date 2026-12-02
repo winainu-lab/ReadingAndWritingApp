@@ -121,6 +121,7 @@ export interface TestItem {
 export interface AppSettings {
   id: 'default'
   system_name: string
+  pwa_short_name: string
   affiliation: string
   footer_text: string
   landing_kicker: string
