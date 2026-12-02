@@ -56,13 +56,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Icon size={20} /><span>{label}</span>
             </NavLink>
           ))}
+          <NavLink to="/resources-admin" onClick={() => setMenuOpen(false)} className={({ isActive }) => isActive ? 'nav-item nav-item--active' : 'nav-item'}>
+            <BookMarked size={20} /><span>{profile?.role === 'admin' ? 'จัดการเอกสาร' : 'แชร์ใบความรู้'}</span>
+          </NavLink>
           {profile?.role === 'admin' && (
             <>
               <NavLink to="/users" onClick={() => setMenuOpen(false)} className={({ isActive }) => isActive ? 'nav-item nav-item--active' : 'nav-item'}>
                 <Users size={20} /><span>ผู้ใช้งาน</span>
-              </NavLink>
-              <NavLink to="/resources-admin" onClick={() => setMenuOpen(false)} className={({ isActive }) => isActive ? 'nav-item nav-item--active' : 'nav-item'}>
-                <BookMarked size={20} /><span>จัดการเอกสาร</span>
               </NavLink>
               <NavLink to="/settings" onClick={() => setMenuOpen(false)} className={({ isActive }) => isActive ? 'nav-item nav-item--active' : 'nav-item'}>
                 <Settings size={20} /><span>ตั้งค่าหน่วยงาน</span>

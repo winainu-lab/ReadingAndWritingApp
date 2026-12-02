@@ -101,12 +101,19 @@ export interface LearningResource {
   title: string
   description: string | null
   category: string
+  grade_level?: string
   google_drive_url?: string
   public_url?: string | null
   thumbnail_url: string | null
   is_locked: boolean
   is_published?: boolean
   sort_order: number
+  created_by?: string | null
+  publisher_name?: string | null
+  publisher_role?: AppRole | string | null
+  publisher_school?: string | null
+  view_count?: number
+  like_count?: number
   created_at: string
 }
 

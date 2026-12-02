@@ -252,13 +252,16 @@ export type Database = {
           created_by: string | null
           description: string | null
           google_drive_url: string
+          grade_level: string
           id: string
           is_locked: boolean
           is_published: boolean
+          like_count: number
           sort_order: number
           thumbnail_url: string | null
           title: string
           updated_at: string
+          view_count: number
         }
         Insert: {
           category?: string
@@ -266,13 +269,16 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           google_drive_url: string
+          grade_level?: string
           id?: string
           is_locked?: boolean
           is_published?: boolean
+          like_count?: number
           sort_order?: number
           thumbnail_url?: string | null
           title: string
           updated_at?: string
+          view_count?: number
         }
         Update: {
           category?: string
@@ -280,13 +286,16 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           google_drive_url?: string
+          grade_level?: string
           id?: string
           is_locked?: boolean
           is_published?: boolean
+          like_count?: number
           sort_order?: number
           thumbnail_url?: string | null
           title?: string
           updated_at?: string
+          view_count?: number
         }
         Relationships: [
           {
@@ -865,12 +874,18 @@ export type Database = {
           category: string
           created_at: string
           description: string
+          grade_level: string
           id: string
           is_locked: boolean
+          like_count: number
           public_url: string
+          publisher_name: string
+          publisher_role: string
+          publisher_school: string
           sort_order: number
           thumbnail_url: string
           title: string
+          view_count: number
         }[]
       }
       get_public_visit_summary: { Args: never; Returns: Json }
@@ -898,6 +913,7 @@ export type Database = {
           visits: number
         }[]
       }
+      record_resource_view: { Args: { p_resource_id: string }; Returns: number }
       record_visit: {
         Args: { p_new_visitor?: boolean; p_page: string }
         Returns: undefined
@@ -909,6 +925,10 @@ export type Database = {
           p_test: Database["public"]["Tables"]["test_templates"]["Row"]
         }
         Returns: boolean
+      }
+      toggle_resource_like: {
+        Args: { p_delta: number; p_resource_id: string }
+        Returns: number
       }
       update_test_template_from_skill: {
         Args: {

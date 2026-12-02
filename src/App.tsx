@@ -47,7 +47,7 @@ function ProtectedApp() {
           <Route path="reports" element={<ReportsPage />} />
           <Route path="users" element={profile.role === 'admin' ? <UsersPage /> : <Navigate to="/" replace />} />
           <Route path="settings" element={profile.role === 'admin' ? <SettingsPage /> : <Navigate to="/" replace />} />
-          <Route path="resources-admin" element={profile.role === 'admin' ? <ResourcesAdminPage /> : <Navigate to="/" replace />} />
+          <Route path="resources-admin" element={<ResourcesAdminPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
