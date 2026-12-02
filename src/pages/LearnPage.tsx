@@ -8,7 +8,7 @@ import { WritingCanvas } from '../components/WritingCanvas'
 import { Button, EmptyState, LoadingState, NumberInput } from '../components/ui'
 import { getBrandLogoUrl, useAppSettings } from '../hooks/useAppSettings'
 import { supabase } from '../lib/supabase'
-import { getWordImageUrl } from '../lib/wordVisuals'
+import { getWordImageUrl, wordAudioKey } from '../lib/wordVisuals'
 import type { Skill, VocabularyWord } from '../types/app'
 
 type Verdict = 'correct' | 'practice'
@@ -49,16 +49,16 @@ function speakFallback(text: string) {
   window.speechSynthesis.speak(utterance)
 }
 
-function speak(text: string, wordId?: string) {
+function speak(text: string, audioKey?: string) {
   if (activeAudio) {
     activeAudio.pause()
     activeAudio = null
   }
-  if (!wordId) {
+  if (!audioKey) {
     speakFallback(text)
     return
   }
-  const audio = new Audio(`/audio/${wordId}.mp3`)
+  const audio = new Audio(`/audio/${audioKey}.mp3`)
   activeAudio = audio
   audio.onerror = () => speakFallback(text)
   audio.play().catch(() => speakFallback(text))
@@ -229,7 +229,7 @@ export function LearnPage() {
                   <strong className="writing-word-header__text" lang="th">{word.display_text}</strong>
                   {showPronunciation && <span className="writing-word-header__pron">{word.pronunciation || 'ไม่มีคำอ่านกำกับ'}</span>}
                 </div>
-                {showSpeaker && <button className="learn-speaker" onClick={() => speak(word.display_text, word.id)} aria-label={`ฟังเสียงคำว่า ${word.display_text}`} title="ฟังเสียงอ่าน"><Volume2 /></button>}
+                {showSpeaker && <button className="learn-speaker" onClick={() => speak(word.display_text, wordAudioKey(word.normalized_text || word.display_text))} aria-label={`ฟังเสียงคำว่า ${word.display_text}`} title="ฟังเสียงอ่าน"><Volume2 /></button>}
               </div>
               <WritingCanvas word={word.display_text} wordKey={`${word.id}-${position}-${rounds}`} />
             </>
@@ -242,7 +242,7 @@ export function LearnPage() {
               )}
               <div className="reading-prompt" lang="th">{word.display_text}</div>
               {showPronunciation && <p className="learn-pronunciation">{word.pronunciation || 'ไม่มีคำอ่านกำกับ'}</p>}
-              {showSpeaker && <button className="learn-speaker" onClick={() => speak(word.display_text, word.id)} aria-label={`ฟังเสียงคำว่า ${word.display_text}`} title="ฟังเสียงอ่าน"><Volume2 /></button>}
+              {showSpeaker && <button className="learn-speaker" onClick={() => speak(word.display_text, wordAudioKey(word.normalized_text || word.display_text))} aria-label={`ฟังเสียงคำว่า ${word.display_text}`} title="ฟังเสียงอ่าน"><Volume2 /></button>}
             </>
           )}
           {paused && <p className="learn-paused">หยุดเวลาอยู่</p>}
