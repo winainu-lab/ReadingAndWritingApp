@@ -887,11 +887,13 @@ input:focus, select:focus, textarea:focus { border-color: #c9972f; box-shadow: 0
 /* Writing practice canvas & toolbar */
 .learn-segment button { display: inline-flex; align-items: center; gap: 6px; }
 .runner__stage--writing { gap: 12px; padding-top: 16px; padding-bottom: 16px; }
-.writing-word-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 14px; }
-.writing-word-header__visual { font-size: 2.6rem; line-height: 1; }
-.writing-word-header__visual img { width: 56px; height: 56px; object-fit: contain; border-radius: 12px; border: 1.5px solid #ecd48a; background: #fff; padding: 4px; }
-.writing-word-header__text { display: block; font-size: clamp(1.8rem, 4vw, 2.8rem); color: #2b1a09; line-height: 1.15; }
-.writing-word-header__pron { display: block; font-size: .95rem; color: var(--muted); }
+.writing-word-header { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; }
+.writing-word-header__visual { font-size: 2.3rem; line-height: 1; }
+.writing-word-header__visual img { width: 52px; height: 52px; object-fit: contain; border-radius: 12px; border: 1.5px solid #ecd48a; background: #fff; padding: 3px; }
+.writing-word-header__text { display: block; font-size: clamp(1.85rem, 4vw, 2.6rem); color: #2b1a09; line-height: 1.3; }
+.writing-word-header__pron { display: block; font-size: .95rem; color: var(--muted); line-height: 1.2; }
+.writing-word-header .learn-speaker { width: 46px; height: 46px; margin-top: 6px; }
+.writing-word-header .learn-speaker svg { width: 22px; height: 22px; }
 .writing-pad { width: min(860px, 100%); display: grid; gap: 10px; }
 .writing-pad__toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; padding: 8px 12px; background: #fff9e6; border: 1px solid #ecd48a; border-radius: 16px; }
 .writing-pad__group { display: flex; align-items: center; gap: 6px; padding-right: 10px; border-right: 1px solid #ecd48a; }
