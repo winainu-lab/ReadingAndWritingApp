@@ -4,7 +4,7 @@ export default async function handler(req, res) {
   let description = 'ระบบนิเทศและประเมินการอ่านสำหรับการใช้งานภาคสนาม'
 
   const supabaseUrl = process.env.VITE_SUPABASE_URL
-  const supabaseKey = process.env.VITE_SUPABASE_ANON_KEY
+  const supabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_ANON_KEY
 
   if (supabaseUrl && supabaseKey) {
     try {
@@ -48,6 +48,6 @@ export default async function handler(req, res) {
   }
 
   res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8')
-  res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60')
+  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate')
   res.status(200).send(JSON.stringify(manifest))
 }
