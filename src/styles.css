@@ -948,6 +948,7 @@ input:focus, select:focus, textarea:focus { border-color: #c9972f; box-shadow: 0
 .dashboard-welcome__content h1,
 .brand strong {
   display: inline-block;
+  padding: .16em .04em .26em;
   background: linear-gradient(
     110deg,
     #fff4d2 0%,
@@ -963,6 +964,7 @@ input:focus, select:focus, textarea:focus { border-color: #c9972f; box-shadow: 0
   color: transparent;
   animation: brand-light-sweep 4.2s ease-in-out infinite, brand-edge-glow 3.4s ease-in-out infinite;
 }
+.landing-center h1 { line-height: 1.25; }
 
 .mobile-header__brand span {
   background: linear-gradient(110deg, #5c2e0e 0%, #9a5214 35%, #e69d24 50%, #9a5214 65%, #5c2e0e 100%);
